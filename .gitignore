@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+
+# Fetched/build artifacts
+BlahST/
+whisper.cpp/
+models/
+runtime/
+
+# Local state
+.venv/
