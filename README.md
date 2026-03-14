@@ -7,6 +7,8 @@ Local terminal dictation for Linux, tuned for:
 - a popup opened by `Ctrl+F9`
 - final text insertion into Tilix, OpenCode, and other editors
 
+This repo is designed so a future reinstall is straightforward: clone it anywhere, run one bootstrap script, and get back to the same working state.
+
 The current UX is intentionally simple:
 
 - `Ctrl+F9` opens the popup
@@ -42,6 +44,8 @@ After cloning, you still need to run the bootstrap script once so the machine ge
 - GNOME hotkeys
 - the OpenCode paste-summary tweak
 
+The project path does **not** need to be exactly the same as this machine. The setup scripts derive paths dynamically from the cloned repository.
+
 ## Supported environment
 
 The current automation assumes:
@@ -51,9 +55,17 @@ The current automation assumes:
 - NVIDIA proprietary driver already working
 - a working default microphone/input device
 
+Also expected during installation:
+
+- internet access to fetch dependencies, sources, and the model
+- permission to use `sudo` for package installation
+- a GitHub clone of this repo on the local machine
+
 If you switch to Wayland or your default microphone changes, small manual adjustments may be needed.
 
-## One-command setup after clone
+## Fresh machine setup
+
+Choose any directory you want, then run:
 
 ```bash
 git clone https://github.com/iurimcosta/whispercpp-terminal-dictation.git
@@ -71,6 +83,23 @@ The bootstrap script does all of this:
 6. installs and enables the user `systemd` service
 7. configures the GNOME hotkeys
 8. patches `~/.config/opencode/opencode.json` to disable paste summaries
+9. verifies the service, server, hotkeys, and model
+
+## Fresh machine checklist
+
+Before running the bootstrap script:
+
+- confirm NVIDIA driver is already installed and `nvidia-smi` works
+- confirm you are in an X11 session
+- confirm the correct microphone is the system default input
+
+After running the bootstrap script:
+
+- press `Ctrl+F9`
+- confirm the popup appears
+- click `Start`
+- speak a short phrase
+- confirm the text is inserted
 
 ## Files that matter
 
@@ -84,6 +113,7 @@ The bootstrap script does all of this:
 - `scripts/install_service.sh` - user `systemd` service installer
 - `scripts/configure_hotkeys.py` - `Ctrl+F9` / `Ctrl+F10`
 - `scripts/configure_opencode.py` - OpenCode config patch
+- `scripts/verify_setup.sh` - post-install validation
 - `scripts/start_dictation.sh` - popup launcher
 - `scripts/stop_dictation.sh` - emergency stop/finalize shortcut
 
@@ -102,17 +132,25 @@ The bootstrap script does all of this:
 
 ## Verifying the setup
 
-Check the server:
+Quick verification after install:
+
+```bash
+bash scripts/verify_setup.sh
+```
+
+Expected result:
+
+- service is enabled and active
+- HTTP status is `200`
+- model file exists
+- hotkeys remain configured
+
+If you want the individual checks instead:
 
 ```bash
 systemctl --user status blahst-whisper-server.service
 curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:58080
 ```
-
-Expected result:
-
-- service is `active`
-- HTTP status is `200`
 
 ## If audio does not transcribe
 
@@ -132,6 +170,14 @@ These are the only common things that may still need user attention:
 - having the NVIDIA driver already installed and working before bootstrap
 
 If your default input is wrong, the quickest fix is usually to change the system default microphone instead of editing the code.
+
+If you move the repository after running bootstrap, rerun these commands from the new path:
+
+```bash
+bash scripts/install_user_links.sh
+bash scripts/install_service.sh
+python3 scripts/configure_hotkeys.py
+```
 
 ## Notes
 
